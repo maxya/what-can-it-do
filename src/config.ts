@@ -34,9 +34,8 @@ interface State {
   findings: Finding[];
   unverifiable: string[];
   errors: string[];
-  /** Any local agent config or installed agent tooling was found. */
+  /** Any local agent config or installed/inspected agent tooling was found. */
   foundSomething: boolean;
-  ghInstalled: boolean;
 }
 
 interface LoadedSettings {
@@ -876,13 +875,14 @@ function checkGh(state: State, options: ConfigOptions, exec: ExecFn): void {
     return;
   }
 
-  state.ghInstalled = true;
-  state.foundSomething = true;
-
   const output = `${result.stdout}\n${result.stderr}`;
   if (/not logged (in|into)/i.test(output)) {
     return;
   }
+
+  // gh is installed and reports an authenticated session; C3 has something to
+  // inspect even if the scope line is missing.
+  state.foundSomething = true;
 
   const scopes = parseGhScopes(output);
   if (scopes === null) {
@@ -926,7 +926,6 @@ export async function runConfigAudit(options: ConfigOptions): Promise<CheckResul
     unverifiable: [],
     errors: [],
     foundSomething: false,
-    ghInstalled: false,
   };
   const exec = options.exec ?? runCommand;
 
@@ -939,7 +938,7 @@ export async function runConfigAudit(options: ConfigOptions): Promise<CheckResul
   await checkMcp(state, options);
   checkGh(state, options, exec);
 
-  const ran = state.foundSomething || state.ghInstalled;
+  const ran = state.foundSomething;
   return {
     findings: state.findings,
     ran,

@@ -310,7 +310,8 @@ describe("gh CLI scopes (C3)", () => {
     };
     const result = await run("does-not-exist", { exec });
     assert.deepEqual(result.findings, []);
-    assert.equal(result.ran, true);
+    assert.equal(result.ran, false);
+    assert.match(result.skipped ?? "", /no local agent config/);
   });
 
   it("treats a quoted none scope list as no scopes", async () => {
