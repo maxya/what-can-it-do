@@ -555,6 +555,10 @@ export async function runGitHubAudit(options: GitHubOptions): Promise<CheckResul
       error: unique(errors).join("; "),
     };
   }
+  if (reposRes.status === 401) {
+    errors.push("GitHub rejected the token while listing repositories (HTTP 401).");
+    return { findings, ran: true, unverifiable, error: unique(errors).join("; ") };
+  }
 
   let rawRepos: unknown[] = [];
   if (reposRes.ok) {
@@ -708,6 +712,10 @@ export async function runGitHubAudit(options: GitHubOptions): Promise<CheckResul
       unverifiable,
       error: unique(errors).join("; "),
     };
+  }
+  if (orgsRes.status === 401) {
+    errors.push("GitHub rejected the token while reading organization memberships (HTTP 401).");
+    return { findings, ran: true, unverifiable, error: unique(errors).join("; ") };
   }
 
   if (orgsRes.ok && Array.isArray(orgsRes.json)) {
