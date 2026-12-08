@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "clean": {
+      "command": "echo",
+      "env": {
+        "PATH": "/usr/bin"
+      }
+    }
+  }
+}

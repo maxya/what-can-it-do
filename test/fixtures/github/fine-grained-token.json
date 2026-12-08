@@ -1,0 +1,32 @@
+{
+  "description": "Fine-grained-token probe response set (headers only). No tokens are stored in this file.",
+  "responses": {
+    "user": {
+      "status": 200,
+      "headers": {},
+      "body": { "login": "octocat" }
+    },
+    "repo": {
+      "status": 200,
+      "headers": {
+        "x-accepted-github-permissions": "contents=write"
+      },
+      "body": {
+        "full_name": "octocat/example",
+        "default_branch": "main",
+        "permissions": {
+          "admin": false,
+          "maintain": false,
+          "push": true,
+          "triage": false,
+          "pull": true
+        }
+      }
+    },
+    "repoProtection": {
+      "status": 403,
+      "headers": {},
+      "body": { "message": "Resource not accessible by personal access token" }
+    }
+  }
+}

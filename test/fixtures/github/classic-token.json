@@ -1,0 +1,17 @@
+{
+  "description": "Classic-token probe response set. No tokens are stored in this file.",
+  "responses": {
+    "user": {
+      "status": 200,
+      "headers": {
+        "x-oauth-scopes": "repo, workflow, read:org"
+      },
+      "body": { "login": "octocat" }
+    },
+    "repoProtection": {
+      "status": 404,
+      "headers": {},
+      "body": { "message": "Branch not protected" }
+    }
+  }
+}

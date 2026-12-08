@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "/home/dev/repo": {
+      "mcpServers": {
+        "aws": {
+          "command": "npx",
+          "env": {
+            "AWS_ACCESS_KEY_ID": "AKIA" ,
+            "AWS_SECRET_ACCESS_KEY": "not-a-real-secret-value"
+          }
+        }
+      }
+    }
+  }
+}

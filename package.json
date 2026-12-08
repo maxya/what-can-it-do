@@ -1,0 +1,40 @@
+{
+  "name": "what-can-it-do",
+  "version": "0.1.0",
+  "description": "Point it at the credentials your coding agent runs with. It tells you what the agent could do — force-merge, deploy, read your secrets — before it does.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "what-can-it-do": "dist/index.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "security",
+    "least-privilege",
+    "github",
+    "aws",
+    "iam",
+    "audit",
+    "cli"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').chmodSync('dist/index.js', 0o755)\"",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test dist-test/test/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}

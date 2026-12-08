@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "clean": {
+      "command": "echo",
+      "env": {
+        "PATH": "/usr/bin",
+        "LOG_LEVEL": "info"
+      }
+    }
+  }
+}
