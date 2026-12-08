@@ -8,13 +8,14 @@
 import { redact, redactDeep } from "./secrets.js";
 import {
   LIMITATIONS,
+  TOOL_NAME,
+  VERSION,
   type AuditOutcome,
   type Finding,
   type Report,
   type Severity,
   type Summary,
 } from "./types.js";
-import { TOOL_NAME, VERSION } from "./version.js";
 
 const SEVERITY_RANK: Record<Severity, number> = {
   CRITICAL: 0,

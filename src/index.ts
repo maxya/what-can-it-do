@@ -22,8 +22,7 @@ import { runConfigAudit } from "./config.js";
 import { runGitHubAudit } from "./github.js";
 import { buildReport, renderHuman, renderJson } from "./report.js";
 import { safeMessage } from "./secrets.js";
-import type { AuditOutcome, CheckResult, Finding, Report } from "./types.js";
-import { TOOL_NAME, VERSION } from "./version.js";
+import { TOOL_NAME, VERSION, type AuditOutcome, type CheckResult, type Finding, type Report } from "./types.js";
 
 const ALL_LEGS: readonly Leg[] = ["github", "aws", "config"];
 

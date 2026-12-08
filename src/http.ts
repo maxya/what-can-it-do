@@ -12,7 +12,7 @@
  */
 
 import { safeMessage } from "./secrets.js";
-import { TOOL_NAME, VERSION } from "./version.js";
+import { TOOL_NAME, VERSION } from "./types.js";
 
 export interface HttpResult {
   ok: boolean;

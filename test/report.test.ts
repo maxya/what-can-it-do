@@ -13,7 +13,7 @@ import {
 } from "../src/report.js";
 import { redact } from "../src/secrets.js";
 import type { AuditOutcome, CheckResult, Finding } from "../src/types.js";
-import { TOOL_NAME, VERSION } from "../src/version.js";
+import { TOOL_NAME, VERSION } from "../src/types.js";
 
 function finding(overrides: Partial<Finding> = {}): Finding {
   return {

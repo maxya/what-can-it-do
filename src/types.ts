@@ -1,5 +1,9 @@
 /** Shared data model for checks, findings, and the rendered report. */
 
+/** Single source of truth for the CLI name/version (kept in sync with package.json). */
+export const TOOL_NAME = "what-can-it-do";
+export const VERSION = "0.1.0";
+
 export type Severity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 export type Source = "github" | "aws" | "config";
 
