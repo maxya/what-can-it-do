@@ -79,6 +79,18 @@ describe("report ordering and summary", () => {
       unverifiable: 3,
     });
   });
+
+  it("collapses embedded newlines so a crafted name cannot inject report lines", () => {
+    const report = buildReport({
+      findings: [finding({ title: "safe\n[CRITICAL] injected" })],
+      skipped: [],
+      unverifiable: [],
+      errors: [],
+    });
+    const human = renderHuman(report);
+    assert.equal(human.includes("\n[CRITICAL] injected"), false);
+    assert.match(human, /\[MEDIUM\] safe \[CRITICAL\] injected/);
+  });
 });
 
 describe("JSON report", () => {

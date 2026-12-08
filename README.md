@@ -146,8 +146,8 @@ Read-only is the point: the tool should not become the thing it audits.
 The obvious name was already taken three times over: Kloudle's
 `@kloudle/agent-blast-radius` npm package and `makash/agent-blast-radius` (a
 near-identical tool), a PyPI `agent-blast-radius` 0.1.0 (static AWS IAM
-analysis), and PrashnaLabs/librdb `agent-blast-radius` projects. Shipping under
-that name would collide in every search, registry, and conversation.
+analysis), and PrashnaLabs and libredb `agent-blast-radius` projects. Shipping
+under that name would collide in every search, registry, and conversation.
 `what-can-it-do` was chosen before launch; the project is not renamed to
 `agent-blast-radius`.
 

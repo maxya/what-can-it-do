@@ -137,5 +137,12 @@ export function renderHuman(
   }
   lines.push("");
 
-  return redact(lines.join("\n"));
+  // Config keys and file paths are untrusted input. Collapse embedded newlines
+  // and control characters so a crafted name cannot inject fake report lines.
+  const singleLine = (line: string): string =>
+    line
+      .replace(/[\r\n]+/g, " ")
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "");
+
+  return redact(lines.map(singleLine).join("\n"));
 }

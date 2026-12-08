@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import {
@@ -15,6 +16,11 @@ import type { CheckResult } from "../src/types.js";
 import { startStub, type StubResponse } from "./fixtures/stub-server.js";
 
 const TOKEN = "ghp_" + "T".repeat(36);
+
+const CLASSIC_FIXTURE = JSON.parse(
+  readFileSync("test/fixtures/github/classic-token.json", "utf8"),
+) as { responses: { user: StubResponse } };
+const USER: StubResponse = CLASSIC_FIXTURE.responses.user;
 
 function probe(overrides: Partial<RepoProbe> = {}): RepoProbe {
   return {
@@ -41,12 +47,6 @@ function outcome(result: CheckResult) {
     errors: result.error ? [result.error] : [],
   };
 }
-
-const USER: StubResponse = {
-  status: 200,
-  headers: { "x-oauth-scopes": "repo, workflow, admin:org" },
-  body: { login: "stub-user" },
-};
 
 const REPOS: StubResponse = {
   status: 200,
@@ -81,6 +81,13 @@ describe("scope mapping", () => {
     assert.equal(findings.length, 1);
     assert.equal(findings[0]?.severity, "CRITICAL");
     assert.equal(JSON.stringify(findings).includes(TOKEN), false);
+  });
+
+  it("keeps the GitHub fixtures headers-only and token-free", () => {
+    for (const name of ["classic-token.json", "fine-grained-token.json"]) {
+      const text = readFileSync(`test/fixtures/github/${name}`, "utf8");
+      assert.equal(/gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}/.test(text), false);
+    }
   });
 });
 
