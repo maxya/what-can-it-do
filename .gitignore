@@ -3,3 +3,10 @@ dist/
 dist-test/
 *.tgz
 .DS_Store
+
+# Local specification / bootstrap source documents (do not publish)
+Bootstrap — Agent Blast-Radius Audit.md
+Goals — Agent Blast-Radius Audit.md
+Implementation Guide — Agent Blast-Radius Audit.md
+Names, Descriptions & Tags — Agent Blast-Radius Audit.md
+Research — Agent Blast-Radius Audit.md
