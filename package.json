@@ -1,7 +1,7 @@
 {
   "name": "what-can-it-do",
   "version": "0.1.0",
-  "description": "Point it at the credentials your coding agent runs with. It tells you what the agent could do — force-merge, deploy, read your secrets — before it does.",
+  "description": "A one-page blast-radius report for your coding agent: what its GitHub token, AWS keys, and local config actually allow, scariest line first.",
   "license": "MIT",
   "type": "module",
   "bin": {

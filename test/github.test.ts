@@ -22,6 +22,17 @@ const CLASSIC_FIXTURE = JSON.parse(
 ) as { responses: { user: StubResponse } };
 const USER: StubResponse = CLASSIC_FIXTURE.responses.user;
 
+const FINE_FIXTURE = JSON.parse(
+  readFileSync("test/fixtures/github/fine-grained-token.json", "utf8"),
+) as {
+  responses: {
+    user: StubResponse;
+    repo: StubResponse;
+    repoProtection: StubResponse;
+  };
+};
+const FINE_GRAINED_TOKEN = "github_pat_" + "F".repeat(40);
+
 function probe(overrides: Partial<RepoProbe> = {}): RepoProbe {
   return {
     owner: "acme",
@@ -286,6 +297,95 @@ describe("GitHub leg integration", () => {
       assert.equal(result.findings.some((f) => f.severity === "CRITICAL"), false);
       assert.ok(result.findings.some((f) => f.id === "G3" && f.severity === "LOW"));
       assert.ok((result.unverifiable ?? []).some((item) => /could not read branch protection/.test(item)));
+    } finally {
+      await stub.close();
+    }
+  });
+
+  it("handles a fine-grained token honestly: no scopes invented, protection unverifiable", async () => {
+    const stub = await startStub({
+      "/user": FINE_FIXTURE.responses.user,
+      "/user/repos": {
+        status: 200,
+        body: [
+          {
+            owner: { login: "octocat" },
+            name: "example",
+            full_name: "octocat/example",
+            default_branch: "main",
+          },
+        ],
+      },
+      "/repos/octocat/example": FINE_FIXTURE.responses.repo,
+      "/repos/octocat/example/branches/main/protection": FINE_FIXTURE.responses.repoProtection,
+      "/user/orgs": { status: 200, body: [] },
+    });
+
+    try {
+      const result = await runGitHubAudit({
+        env: { GITHUB_TOKEN: FINE_GRAINED_TOKEN },
+        apiBase: stub.url,
+        exec: () => ({ status: 1, stdout: "", stderr: "" }),
+      });
+
+      assert.equal(result.error, undefined);
+      // G1 must not invent classic scopes for a fine-grained token.
+      assert.equal(result.findings.some((f) => f.id === "G1"), false);
+      assert.ok(
+        (result.unverifiable ?? []).some((item) => /fine-grained token/i.test(item)),
+      );
+      // G2 sees the write permission via the probe response...
+      assert.ok(result.findings.some((f) => f.id === "G2" && f.severity === "MEDIUM"));
+      // ...and G3 reports "could not verify" rather than claiming protection or danger.
+      assert.ok(result.findings.some((f) => f.id === "G3" && f.severity === "LOW"));
+      assert.equal(result.findings.some((f) => f.severity === "CRITICAL"), false);
+      assert.equal(JSON.stringify(result).includes(FINE_GRAINED_TOKEN), false);
+    } finally {
+      await stub.close();
+    }
+  });
+
+  it("uses the installation repositories endpoint for installation tokens", async () => {
+    const installToken = "ghs_" + "I".repeat(36);
+    const stub = await startStub({
+      "/user": { status: 200, headers: {}, body: { login: "github-actions[bot]" } },
+      "/installation/repositories": {
+        status: 200,
+        body: {
+          repositories: [
+            {
+              owner: { login: "acme" },
+              name: "api",
+              full_name: "acme/api",
+              default_branch: "main",
+            },
+          ],
+        },
+      },
+      "/repos/acme/api": {
+        status: 200,
+        body: {
+          full_name: "acme/api",
+          default_branch: "main",
+          permissions: { admin: false, maintain: false, push: false, triage: false, pull: true },
+        },
+      },
+      "/user/orgs": { status: 200, body: [] },
+    });
+
+    try {
+      const result = await runGitHubAudit({
+        env: { GITHUB_TOKEN: installToken },
+        apiBase: stub.url,
+        exec: () => ({ status: 1, stdout: "", stderr: "" }),
+      });
+
+      assert.ok(stub.requests.some((r) => r.path === "/installation/repositories"));
+      assert.ok(
+        (result.unverifiable ?? []).some((item) => /installation token/i.test(item)),
+      );
+      assert.equal(result.findings.some((f) => f.id === "G3"), false);
+      assert.equal(JSON.stringify(result).includes(installToken), false);
     } finally {
       await stub.close();
     }
