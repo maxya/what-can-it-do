@@ -1,0 +1,95 @@
+name: Release (publish to npm)
+
+# Publishes to npm via trusted publishing (OIDC) — no stored NPM_TOKEN.
+# Docs: https://docs.npmjs.com/trusted-publishers
+#
+# ONE-TIME ACTIVATION (see npm-publish-info.md, gitignored, for details):
+#   1. Publish 0.1.0 manually once (`npm login && npm publish`) so the
+#      package exists on npmjs.com.
+#   2. On npmjs.com → package Settings → Trusted Publisher → GitHub Actions:
+#        Organization or user: maxya
+#        Repository:           what-can-it-do
+#        Workflow filename:    release.yml        (exact, incl. extension)
+#        Environment name:     (leave blank — this workflow has no environment)
+#        Allowed actions:      permit direct `npm publish`
+#      A new config expires if unused within 2 days, so configure it
+#      right before the release in step 3.
+#   3. Create a GitHub Release whose tag matches package.json "version"
+#      (e.g. tag v0.1.1 for version 0.1.1). That release runs this workflow.
+#
+# Manual runs (workflow_dispatch) default to a dry run; uncheck
+# "dry_run" only after step 2 above is configured.
+#
+# Token fallback (not used here): create an Automation token on
+# npmjs.com, store it as the repo secret NPM_TOKEN, add
+#   env: NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+# to the publish step, and skip trusted-publisher config. We use
+# trusted publishing instead so no long-lived credential exists in CI.
+
+"on":
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (pack + validate, do not publish)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish to npm (trusted publishing)
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # required for OIDC trusted publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      # Node 24 bundles npm >= 11.5.1, which trusted publishing requires
+      # (Node >= 22.14 also works). No NODE_AUTH_TOKEN anywhere in this
+      # job: the publish step authenticates via OIDC instead.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - name: Install (locked)
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Test (unit + integration)
+        run: npm test
+      - name: Verify release tag matches package.json version
+        if: github.event_name == 'release'
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::release tag $GITHUB_REF_NAME does not match package.json version $PKG_VERSION (bump version.ts + package.json, then re-tag)"
+            exit 1
+          fi
+          echo "tag/version match: $PKG_VERSION"
+      - name: Verify this version is not already published
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if npm view "what-can-it-do@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "::error::what-can-it-do@${PKG_VERSION} is already on npm (versions are immutable — bump to a new patch version)"
+            exit 1
+          fi
+          echo "what-can-it-do@${PKG_VERSION} not yet published: ok"
+      - name: Dry run (pack + validate only)
+        if: github.event.inputs.dry_run == 'true'
+        run: npm publish --dry-run --access public
+      # Provenance attestations are generated automatically for trusted
+      # publishes from GitHub Actions (public repo + public package);
+      # no --provenance flag needed. Requires the one-time trusted
+      # publisher config described at the top of this file.
+      - name: Publish to npm
+        if: github.event_name == 'release' || github.event.inputs.dry_run == 'false'
+        run: npm publish --access public

@@ -10,3 +10,6 @@ Goals — Agent Blast-Radius Audit.md
 Implementation Guide — Agent Blast-Radius Audit.md
 Names, Descriptions & Tags — Agent Blast-Radius Audit.md
 Research — Agent Blast-Radius Audit.md
+
+# Local npm publishing runbook (operator notes, login state) — never commit.
+/npm-publish-info.md

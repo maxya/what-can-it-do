@@ -1,14 +1,24 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { startStub } from "./fixtures/stub-server.js";
 
 const ENTRY = path.resolve("dist/index.js");
 const CANARY = "ghp_CANARY1234567890ABCDEFGHIJKLMNOPQRSTUV";
+
+// Expected version comes from package.json (the publish canonical), not a
+// literal — a bump only touches package.json + src/version.ts (via
+// `make version`), and the report.version assertion below doubles as their
+// sync gate. NOTE: import.meta.url at runtime is the COMPILED test under
+// dist-test/test/, so ../../package.json is the repo root.
+const EXPECTED_VERSION = JSON.parse(
+  readFileSync(fileURLToPath(new URL("../../package.json", import.meta.url)), "utf8"),
+).version as string;
 
 interface CliResult {
   status: number | null;
@@ -139,7 +149,7 @@ describe("canary", () => {
         limitations: string[];
       };
       assert.equal(report.tool, "what-can-it-do");
-      assert.equal(report.version, "0.1.0");
+      assert.equal(report.version, EXPECTED_VERSION);
       assert.equal(report.limitations.length, 3);
       assert.ok(report.skipped.some((item) => /aws:/.test(item)));
       assert.ok(report.findings.some((finding) => finding.source === "config"));

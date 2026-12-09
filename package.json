@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "description": "A one-page blast-radius report for your coding agent: what its GitHub token, AWS keys, and local config actually allow, scariest line first.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxya/what-can-it-do.git"
+  },
   "type": "module",
   "bin": {
     "what-can-it-do": "dist/index.js"
