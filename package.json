@@ -1,6 +1,6 @@
 {
   "name": "what-can-it-do",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A one-page blast-radius report for your coding agent: what its GitHub token, AWS keys, and local config actually allow, scariest line first.",
   "license": "MIT",
   "repository": {
